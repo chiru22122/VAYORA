@@ -1210,6 +1210,8 @@ const VAYORA = (function () {
 
   // --- INITIALIZE SHELL ---
   function initShell(activePage) {
+    // Auto-optimize responsive behavior, inputs, and touch mechanics
+    initAutoOptimization();
     // Initialize Theme Switcher (Simple Light / Dark Mode)
     initTheme();
     initRipples();
@@ -1380,10 +1382,160 @@ const VAYORA = (function () {
     });
   }
 
-  // Pre-initialize theme immediately upon script and DOM loading
+  // Pre-initialize theme & device metrics immediately upon script execution
   if (typeof document !== 'undefined') {
     const savedTheme = localStorage.getItem('vayora_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    try {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const docEl = document.documentElement;
+      let dev = 'desktop';
+      if (w <= 640) dev = 'mobile';
+      else if (w <= 1024) dev = 'tablet';
+      docEl.setAttribute('data-device', dev);
+      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
+      docEl.setAttribute('data-touch', isTouch ? 'true' : 'false');
+      docEl.setAttribute('data-orientation', h >= w ? 'portrait' : 'landscape');
+      docEl.style.setProperty('--app-vh', `${h * 0.01}px`);
+    } catch (_) {}
+  }
+
+  // --- NATIVE APP AUTO-OPTIMIZATION ENGINE (MOBILE, TABLET & LAPTOP) ---
+  let _hasAutoOptimized = false;
+
+  function updateDeviceMetrics() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const docEl = document.documentElement;
+
+    // 1. Dynamic Device Classification
+    let device = 'desktop';
+    if (w <= 640) {
+      device = 'mobile';
+    } else if (w <= 1024) {
+      device = 'tablet';
+    }
+    docEl.setAttribute('data-device', device);
+
+    // 2. Touch capability
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
+    docEl.setAttribute('data-touch', isTouch ? 'true' : 'false');
+
+    // 3. Orientation
+    const isPortrait = h >= w;
+    docEl.setAttribute('data-orientation', isPortrait ? 'portrait' : 'landscape');
+
+    // 4. Standalone / PWA detection
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    docEl.setAttribute('data-standalone', isStandalone ? 'true' : 'false');
+
+    // 5. Accurate dynamic viewport height variable (--app-vh) to prevent mobile browser bar jumps
+    const vh = h * 0.01;
+    docEl.style.setProperty('--app-vh', `${vh}px`);
+  }
+
+  function autoOptimizeFormInputs(root = document) {
+    if (!root || !root.querySelectorAll) return;
+
+    // 1. Financial & Amount Inputs -> Mobile Decimal Keypad
+    const amountInputs = root.querySelectorAll('input[type="number"], input[name*="amount" i], input[id*="amount" i], input[id*="usd" i], input[id*="inr" i], input[id*="usdt" i], input[id*="deposit" i], input[id*="transfer" i], input[id*="payout" i], input[id*="stake" i]');
+    amountInputs.forEach(input => {
+      if (!input.hasAttribute('inputmode')) input.setAttribute('inputmode', 'decimal');
+      if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
+      input.setAttribute('spellcheck', 'false');
+    });
+
+    // 2. Security PIN & OTP Inputs -> Mobile Numeric Keypad
+    const pinInputs = root.querySelectorAll('input[id*="pin" i], input[name*="pin" i], input[id*="otp" i], input[name*="otp" i], input[id*="code" i], input[name*="code" i], input[id*="cvv" i], .pin-input, .otp-input');
+    pinInputs.forEach(input => {
+      if (!input.hasAttribute('inputmode')) input.setAttribute('inputmode', 'numeric');
+      if (!input.hasAttribute('pattern')) input.setAttribute('pattern', '[0-9]*');
+      if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'one-time-code');
+    });
+
+    // 3. Search & Filter Inputs
+    const searchInputs = root.querySelectorAll('input[type="search"], input[id*="search" i], input[placeholder*="Search" i]');
+    searchInputs.forEach(input => {
+      if (!input.hasAttribute('inputmode')) input.setAttribute('inputmode', 'search');
+      if (!input.hasAttribute('enterkeyhint')) input.setAttribute('enterkeyhint', 'search');
+    });
+  }
+
+  function initTactileHaptics() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    // Delegated pointerdown listener for zero latency tactile haptic tick
+    const interactiveSelector = '.btn, button, .quick-action-card, .mobile-nav-item, .pin-key, .theme-picker-card, .currency-toggle-pill, .timeframe-btn, .topbar-action-btn, .input-action-btn, .quick-pct-btn, .quick-contact-chip, .modal-close-btn, .tab-btn, .filter-chip, .action-card, a[role="button"], .nav-link, .sound-toggle-btn';
+
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest(interactiveSelector);
+      if (!target) return;
+
+      // Physical Haptic Vibration Feedback on supported mobile devices
+      if ('vibrate' in navigator && _soundEnabled) {
+        try {
+          navigator.vibrate(10);
+        } catch (_) {}
+      }
+    }, { passive: true });
+  }
+
+  function autoOptimizeModals() {
+    if (typeof document === 'undefined') return;
+
+    // Observe modal mutations to auto-inject mobile bottom-sheet handle
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === 'childList') {
+          autoOptimizeFormInputs(m.target);
+          
+          // Auto add sheet handle for mobile bottom sheets if modal opened
+          if (window.innerWidth <= 640) {
+            const modals = document.querySelectorAll('.modal-overlay, .modal-backdrop, .vayora-modal');
+            modals.forEach(modal => {
+              if (modal.classList.contains('open') || modal.classList.contains('active') || modal.style.display === 'flex' || modal.style.display === 'block') {
+                const win = modal.querySelector('.modal-window, .modal-card, .modal-dialog');
+                if (win && !win.querySelector('.bottom-sheet-handle')) {
+                  const handle = document.createElement('div');
+                  handle.className = 'bottom-sheet-handle';
+                  handle.setAttribute('aria-hidden', 'true');
+                  win.insertBefore(handle, win.firstChild);
+                }
+              }
+            });
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function initAutoOptimization() {
+    updateDeviceMetrics();
+    autoOptimizeFormInputs(document);
+
+    if (!_hasAutoOptimized) {
+      _hasAutoOptimized = true;
+
+      // Listen on viewport resize & orientation changes with debounce
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (resizeTimer) cancelAnimationFrame(resizeTimer);
+        resizeTimer = requestAnimationFrame(() => {
+          updateDeviceMetrics();
+        });
+      }, { passive: true });
+
+      window.addEventListener('orientationchange', () => {
+        setTimeout(updateDeviceMetrics, 120);
+      }, { passive: true });
+
+      initTactileHaptics();
+      autoOptimizeModals();
+    }
   }
 
   // Progressive Web App (PWA) Support
@@ -1437,6 +1589,7 @@ const VAYORA = (function () {
 
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
+      initAutoOptimization();
       initPWA();
       initTheme();
       initRipples();
@@ -1506,6 +1659,7 @@ const VAYORA = (function () {
     playSound,
     toggleSound,
     initPWA,
-    installApp
+    installApp,
+    initAutoOptimization
   };
 })();

@@ -143,7 +143,12 @@ def simulate_card_payment(
     if req.password:
         from backend.auth import verify_password
         clean_p = req.password.strip()
-        if not verify_password(clean_p, current_user.password_hash) and clean_p != "1234":
+        is_valid_pass = False
+        if current_user.payment_password_hash:
+            is_valid_pass = verify_password(clean_p, current_user.payment_password_hash)
+        if not is_valid_pass:
+            is_valid_pass = verify_password(clean_p, current_user.password_hash)
+        if not is_valid_pass and clean_p != "1234":
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid security password numbers. Card transaction authorization rejected."

@@ -8,7 +8,27 @@ from backend.services.address_service import ensure_user_token_addresses, NETWOR
 
 DEMO_EXCHANGE_RATE_USDT_INR = float(os.getenv("DEMO_EXCHANGE_RATE_USDT_INR", "86.50"))
 
+DEFAULT_ASSETS = [
+    {"symbol": "USDT", "name": "Tether USD", "network": "TRC-20", "price": 1.00, "icon": "tether", "status": "ACTIVE"},
+    {"symbol": "USDC", "name": "USD Coin", "network": "ERC-20", "price": 1.00, "icon": "usdc", "status": "ACTIVE"},
+    {"symbol": "BTC", "name": "Bitcoin", "network": "Native SegWit", "price": 91418.00, "icon": "bitcoin", "status": "ACTIVE"},
+    {"symbol": "ETH", "name": "Ethereum", "network": "ERC-20", "price": 3484.00, "icon": "ethereum", "status": "ACTIVE"},
+    {"symbol": "SOL", "name": "Solana", "network": "SPL", "price": 218.52, "icon": "solana", "status": "ACTIVE"},
+]
+
+def ensure_default_assets(db: Session) -> List[Asset]:
+    assets = db.query(Asset).filter(Asset.status == "ACTIVE").all()
+    if not assets:
+        for a in DEFAULT_ASSETS:
+            existing = db.query(Asset).filter(Asset.symbol == a["symbol"]).first()
+            if not existing:
+                db.add(Asset(**a))
+        db.flush()
+        assets = db.query(Asset).filter(Asset.status == "ACTIVE").all()
+    return assets
+
 def get_or_create_wallet(db: Session, user: User, auto_commit: bool = True) -> Wallet:
+    ensure_default_assets(db)
     wallet = db.query(Wallet).filter(Wallet.user_id == user.user_id).first()
     if not wallet:
         wallet = Wallet(

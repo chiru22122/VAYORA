@@ -387,6 +387,36 @@ def resend_login_otp(req: ResendOTPRequest, request: Request, background_tasks: 
         "otp_hint": otp_code if not is_smtp_configured() else None
     }
 
+@router.post("/resend-email-otp")
+def resend_email_otp(req: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    clean_email = req.email.strip().lower()
+    user = db.query(User).filter(User.email == clean_email).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    if user.email_verified:
+        return {"success": True, "message": "Email address is already verified."}
+
+    otp_code = generate_otp(6)
+    otp = EmailOTP(
+        user_id=user.user_id,
+        email=clean_email,
+        otp_code=otp_code,
+        otp_type="verify_email",
+        expires_at=datetime.datetime.utcnow() + datetime.timedelta(minutes=30),
+        used=False
+    )
+    db.add(otp)
+    db.commit()
+
+    background_tasks.add_task(send_registration_otp_email, clean_email, otp_code, user.name)
+
+    return {
+        "success": True,
+        "message": f"A fresh verification code has been dispatched to {clean_email}.",
+        "otp_hint": otp_code if not is_smtp_configured() else None
+    }
+
 @router.post("/forgot-password")
 def forgot_password(req: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     clean_email = req.email.strip().lower()

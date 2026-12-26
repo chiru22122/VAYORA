@@ -269,6 +269,12 @@
   border-color: var(--primary-color);
 }
 
+.quick-pct-btn:active {
+  transform: scale(0.94);
+  background: var(--primary-subtle);
+  border-color: var(--primary-color);
+}
+
 /* Fee and Rate Breakdown card */
 .conversion-receipt-preview {
   background: var(--bg-secondary);
@@ -667,5 +673,17 @@
   .currency-amount-input,
   .convert-amount-input {
     font-size: clamp(1.4rem, 6vw, 1.8rem);
+  }
+
+  .quick-pct-btn {
+    min-height: 44px;
+    font-size: 0.85rem;
+  }
+
+  .convert-cta-btn,
+  .btn-swap-execute {
+    min-height: 50px !important;
+    font-size: 1rem !important;
+    width: 100% !important;
   }
 }

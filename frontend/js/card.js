@@ -271,11 +271,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
+      const u = VAYORA.getCurrentUser();
+      const userKey = u ? (u.user_id || u.email) : null;
+      const savedPin = userKey ? localStorage.getItem('vayora_permanent_pay_pin_' + userKey) : null;
       const res = await VAYORA.request('/card/simulate-payment', {
         method: 'POST',
         body: {
           merchant: 'Amazon Web Services (Cloud Hosting)',
-          amount: 45.00
+          amount: 45.00,
+          password: savedPin || undefined
         }
       });
       VAYORA.showToast('Payment Approved', `$45.00 paid to AWS via ${currentCard.masked_number}`, 'success');

@@ -90,6 +90,31 @@ else:
         }
 
 engine = create_engine(DATABASE_URL, **engine_kwargs)
+
+# Graceful Fallback: If configured with PostgreSQL but the server is unreachable
+# (e.g. Supabase paused, network offline), automatically fall back to SQLite so the app stays up!
+if not DATABASE_URL.startswith("sqlite"):
+    try:
+        from sqlalchemy import text
+        with engine.connect() as _test_conn:
+            _test_conn.execute(text("SELECT 1"))
+    except Exception as _e:
+        _sanitized = str(_e)
+        if "@" in _sanitized:
+            _sanitized = _sanitized.split("@")[-1]
+        print(f"[DB Notice] PostgreSQL connection unreachable ({_sanitized}).")
+        print("[DB Notice] Gracefully falling back to local SQLite database: database/vayora.db")
+        
+        _current_dir = os.path.dirname(os.path.abspath(__file__))
+        _root_dir = os.path.dirname(_current_dir)
+        _sqlite_path = os.path.join(_root_dir, "database", "vayora.db")
+        
+        _sqlite_url = f"sqlite:///{_sqlite_path}"
+        if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            _sqlite_url = "sqlite:////tmp/vayora.db"
+        DATABASE_URL = _sqlite_url
+        engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
