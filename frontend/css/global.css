@@ -1779,6 +1779,7 @@ a {
    D. MOBILE BOTTOM NAVIGATION BAR STYLES
    -------------------------------------------------------------------------- */
 .mobile-bottom-nav {
+  display: flex;
   position: fixed;
   bottom: 0;
   left: 0;
@@ -2036,5 +2037,183 @@ a {
   .send-container, .receive-box {
     width: 100% !important;
     padding: 0 2px !important;
+  }
+}
+
+/* ==========================================================================
+   15. UNIFIED FEATURE PAGE GRIDS & LAYOUT ORGANIZATION (LAPTOP & MOBILE)
+   ========================================================================== */
+
+/* Sidebar section spacing & mobile drawer close control */
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobile-sidebar-close-btn {
+  display: none;
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .mobile-sidebar-close-btn {
+    display: inline-flex;
+  }
+}
+
+/* Notification indicator dot in topbar */
+.notif-badge-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--neon-emerald);
+  box-shadow: 0 0 0 2px var(--bg-surface);
+}
+
+.topbar-action-btn {
+  position: relative;
+}
+
+/* Gradient accents */
+.text-gradient-vibrant {
+  background: var(--grad-vibrant-aurora);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-emerald {
+  background: var(--grad-cyber-matrix);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Dashboard Mini Asset List */
+.asset-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Portfolio Analytics Split Grid */
+.portfolio-split-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+/* Security Center Grids */
+.sec-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: stretch;
+}
+
+.sec-sessions-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+
+.recovery-codes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* Transactions Filter Bar */
+.tx-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* NFC Terminal Configuration & Radar Waves */
+.nfc-config-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.8fr;
+  gap: 14px;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.nfc-wave-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200px;
+  height: 200px;
+  transform: translate(-50%, -50%) scale(0.95);
+  border-radius: 50%;
+  border: 2px solid rgba(0, 210, 255, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nfc-active .nfc-wave-ring-1 {
+  animation: nfcPulseWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.nfc-active .nfc-wave-ring-2 {
+  animation: nfcPulseWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s infinite;
+}
+.nfc-active .nfc-wave-ring-3 {
+  animation: nfcPulseWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.8s infinite;
+}
+
+@keyframes nfcPulseWave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.75);
+    opacity: 0;
+  }
+}
+
+/* Responsive Tablet & Mobile Adjustments for Unified Feature Grids */
+@media (max-width: 900px) {
+  .portfolio-split-grid,
+  .sec-overview-grid,
+  .sec-sessions-grid,
+  .nfc-config-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .recovery-codes-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .tx-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tx-filter-bar > * {
+    width: 100% !important;
   }
 }

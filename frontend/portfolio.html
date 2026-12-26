@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Portfolio Analytics — VAYORA</title>
-  <link rel="stylesheet" href="/css/global.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/global.css?v=12">
+  <link rel="stylesheet" href="/css/dashboard.css?v=12">
+  <link rel="stylesheet" href="/css/animations.css?v=12">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -36,12 +36,18 @@
                 <span>Dashboard</span>
               </a>
             </li>
+            <li>
+              <a href="/portfolio.html" class="nav-link active" data-page="portfolio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                <span>Portfolio Analytics</span>
+              </a>
+            </li>
           </ul>
         </div>
 
-        <!-- PAYMENTS & MONEY -->
+        <!-- PAYMENTS & TRANSFERS -->
         <div class="nav-section">
-          <div class="nav-section-title">Payments & Transfers</div>
+          <div class="nav-section-title">Payments &amp; Transfers</div>
           <ul class="nav-list">
             <li>
               <a href="javascript:void(0)" onclick="VAYORA.openDepositModal()" class="nav-link" style="color: var(--neon-emerald); font-weight: 700;">
@@ -59,7 +65,7 @@
             <li>
               <a href="/receive.html" class="nav-link" data-page="receive">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
-                <span>Receive & QR</span>
+                <span>Receive &amp; QR</span>
               </a>
             </li>
             <li>
@@ -86,7 +92,7 @@
 
         <!-- DIGITAL ASSETS & YIELD -->
         <div class="nav-section">
-          <div class="nav-section-title">Digital Assets & Yield</div>
+          <div class="nav-section-title">Digital Assets &amp; Yield</div>
           <ul class="nav-list">
             <li>
               <a href="/wallet.html" class="nav-link" data-page="wallet">
@@ -97,7 +103,7 @@
             <li>
               <a href="/earn.html" class="nav-link" data-page="earn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>
-                <span>Staking & Earn Vaults</span>
+                <span>Staking &amp; Earn Vaults</span>
                 <span class="badge-tag" style="background: rgba(0, 255, 157, 0.2); color: var(--neon-emerald);">8.5% APY</span>
               </a>
             </li>
@@ -116,9 +122,9 @@
           </ul>
         </div>
 
-        <!-- LEDGER & LOGS -->
+        <!-- LEDGER & HISTORY -->
         <div class="nav-section">
-          <div class="nav-section-title">Ledger & History</div>
+          <div class="nav-section-title">Ledger &amp; History</div>
           <ul class="nav-list">
             <li>
               <a href="/transactions.html" class="nav-link" data-page="transactions">
@@ -132,10 +138,16 @@
                 <span>Security Logs</span>
               </a>
             </li>
+            <li>
+              <a href="/notifications.html" class="nav-link" data-page="notifications">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications</span>
+              </a>
+            </li>
           </ul>
         </div>
 
-        <!-- SYSTEM -->
+        <!-- ACCOUNT -->
         <div class="nav-section">
           <div class="nav-section-title">Account</div>
           <ul class="nav-list">
@@ -175,14 +187,26 @@
         </div>
 
         <div class="topbar-right">
-          <button class="topbar-action-btn sound-toggle-btn" onclick="VAYORA.toggleSound()"></button>
+          <button class="topbar-action-btn sound-toggle-btn" onclick="VAYORA.toggleSound()" title="Toggle Sound FX"></button>
+          <button type="button" onclick="VAYORA.openPaymentPasswordSetupModal({ force: true })" class="btn btn-secondary btn-sm" style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem;" title="Configure Payment Password Numbers">
+            <span>🔒</span>
+            <span class="btn-text-desktop">PIN</span>
+          </button>
           <button onclick="VAYORA.openDepositModal()" class="btn btn-primary btn-sm" style="display: flex; align-items: center; gap: 6px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span class="btn-text-desktop">Deposit</span>
           </button>
-
-          <a href="/notifications.html" class="topbar-action-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge-dot"></span></a>
-          <a href="/profile.html" class="user-profile-chip"><div class="avatar-sphere">U</div><div class="user-info-text"><span class="user-name-label dynamic-user-name">User</span><span class="user-role-label dynamic-user-email">Account</span></div></a>
+          <a href="/notifications.html" class="topbar-action-btn" title="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-badge-dot"></span>
+          </a>
+          <a href="/profile.html" class="user-profile-chip">
+            <div class="avatar-sphere">U</div>
+            <div class="user-info-text">
+              <span class="user-name-label dynamic-user-name">User</span>
+              <span class="user-role-label dynamic-user-email">Account</span>
+            </div>
+          </a>
         </div>
       </header>
 
@@ -265,7 +289,8 @@
   </div>
 
   <div id="toast-container"></div>
-  <script src="/js/api.js"></script>
+  <script src="/config.js?v=12"></script>
+  <script src="/js/api.js?v=12"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       VAYORA.initShell('portfolio');

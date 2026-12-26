@@ -1181,6 +1181,24 @@ const VAYORA = (function () {
       });
     }
 
+    // Conditionally append Admin Console nav entry for admin role accounts
+    if (user && user.role === 'admin') {
+      const accountSection = document.querySelector('.sidebar-nav .nav-section:last-child .nav-list');
+      if (accountSection && !document.querySelector('.nav-link[data-page="admin"]')) {
+        const isVercel = window.location.hostname && window.location.hostname.includes('vercel.app');
+        const adminHref = isVercel ? '/admin' : '/admin.html';
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <a href="${adminHref}" class="nav-link ${activePage === 'admin' ? 'active' : ''}" data-page="admin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Admin Console</span>
+            <span class="badge-tag" style="background: rgba(168, 85, 247, 0.16); color: var(--neon-purple);">ADMIN</span>
+          </a>
+        `;
+        accountSection.appendChild(li);
+      }
+    }
+
     // Mount Ergonomic Mobile Bottom Navigation for Touch Devices (< 901px)
     renderMobileBottomNav(activePage);
 
@@ -1205,6 +1223,8 @@ const VAYORA = (function () {
 
       const isVercel = window.location.hostname && window.location.hostname.includes('vercel.app');
       const getHref = (p) => isVercel ? `/${p}` : `/${p}.html`;
+
+      const isPrimaryTab = ['dashboard', 'card', 'send', 'wallet'].includes(activePage);
 
       navEl.innerHTML = `
         <a href="${getHref('dashboard')}" class="mobile-nav-item ${activePage === 'dashboard' ? 'active' : ''}" data-page="dashboard">
@@ -1231,7 +1251,7 @@ const VAYORA = (function () {
           </div>
           <span class="mobile-nav-label">Wallet</span>
         </a>
-        <button type="button" class="mobile-nav-item" id="mobile-nav-more-btn" data-page="more">
+        <button type="button" class="mobile-nav-item ${!isPrimaryTab ? 'active' : ''}" id="mobile-nav-more-btn" data-page="more">
           <div class="mobile-nav-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
           </div>
@@ -1271,6 +1291,22 @@ const VAYORA = (function () {
       backdrop = document.createElement('div');
       backdrop.className = 'sidebar-backdrop';
       document.body.appendChild(backdrop);
+    }
+
+    // Add mobile drawer close button inside sidebar header if absent
+    const sidebarHeader = sidebar.querySelector('.sidebar-header');
+    if (sidebarHeader && !document.getElementById('mobile-sidebar-close-btn')) {
+      const closeBtn = document.createElement('button');
+      closeBtn.id = 'mobile-sidebar-close-btn';
+      closeBtn.type = 'button';
+      closeBtn.className = 'mobile-sidebar-close-btn';
+      closeBtn.setAttribute('aria-label', 'Close Navigation Menu');
+      closeBtn.innerHTML = '✕';
+      closeBtn.addEventListener('click', () => {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('active');
+      });
+      sidebarHeader.appendChild(closeBtn);
     }
 
     const mobileBtn = document.getElementById('mobile-menu-btn');

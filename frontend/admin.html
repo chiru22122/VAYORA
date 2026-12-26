@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Admin Dashboard — VAYORA</title>
-  <link rel="stylesheet" href="/css/global.css">
-  <link rel="stylesheet" href="/css/dashboard.css">
-  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/global.css?v=12">
+  <link rel="stylesheet" href="/css/dashboard.css?v=12">
+  <link rel="stylesheet" href="/css/animations.css?v=12">
 </head>
 <body>
 
@@ -20,30 +20,158 @@
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-section"><div class="nav-section-title">Overview</div><ul class="nav-list"><li><a href="/dashboard.html" class="nav-link" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span></a></li></ul></div>
-        <div class="nav-section"><div class="nav-section-title">Money</div><ul class="nav-list">
-          <li><a href="/wallet.html" class="nav-link" data-page="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg><span>Wallet</span></a></li>
-          <li><a href="/portfolio.html" class="nav-link" data-page="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>Portfolio</span></a></li>
-          <li><a href="/send.html" class="nav-link" data-page="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Send</span></a></li>
-          <li><a href="/receive.html" class="nav-link" data-page="receive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg><span>Receive</span></a></li>
-          <li><a href="/swap.html" class="nav-link" data-page="swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg><span>Swap</span></a></li>
-          <li><a href="/convert.html" class="nav-link" data-page="convert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9.5a3.5 3.5 0 0 0-7 0c0 2 2 3 4 3s4 1 4 3a3.5 3.5 0 0 1-7 0"/></svg><span>Convert USDT</span><span class="badge-tag">INR</span></a></li>
-        </ul></div>
-        <div class="nav-section"><div class="nav-section-title">Payments</div><ul class="nav-list">
-          <li><a href="/card.html" class="nav-link" data-page="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>Virtual Card</span></a></li>
-          <li><a href="/nfc.html" class="nav-link" data-page="nfc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>NFC Payment</span></a></li>
-          <li><a href="/transactions.html" class="nav-link" data-page="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Transactions</span></a></li>
-        </ul></div>
-        <div class="nav-section"><div class="nav-section-title">Security</div><ul class="nav-list">
-          <li><a href="/security.html" class="nav-link" data-page="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Security Center</span></a></li>
-          <li><a href="/activity.html" class="nav-link" data-page="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Activity</span></a></li>
-        </ul></div>
-        <div class="nav-section"><div class="nav-section-title">System</div><ul class="nav-list">
-          <li><a href="/notifications.html" class="nav-link" data-page="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notifications</span></a></li>
-          <li><a href="/profile.html" class="nav-link" data-page="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a></li>
-          <li><a href="/settings.html" class="nav-link" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></li>
-        </ul></div>
-        <div class="nav-section"><div class="nav-section-title">Admin</div><ul class="nav-list"><li><a href="/admin.html" class="nav-link active" data-page="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Admin Dashboard</span></a></li></ul></div>
+        <!-- OVERVIEW -->
+        <div class="nav-section">
+          <div class="nav-section-title">Overview</div>
+          <ul class="nav-list">
+            <li>
+              <a href="/dashboard.html" class="nav-link" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="/portfolio.html" class="nav-link" data-page="portfolio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                <span>Portfolio Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PAYMENTS & TRANSFERS -->
+        <div class="nav-section">
+          <div class="nav-section-title">Payments &amp; Transfers</div>
+          <ul class="nav-list">
+            <li>
+              <a href="javascript:void(0)" onclick="VAYORA.openDepositModal()" class="nav-link" style="color: var(--neon-emerald); font-weight: 700;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                <span>Deposit Funds</span>
+                <span class="badge-tag" style="background: rgba(0, 255, 157, 0.2); color: var(--neon-emerald);">PAY</span>
+              </a>
+            </li>
+            <li>
+              <a href="/send.html" class="nav-link" data-page="send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span>Send Payment</span>
+              </a>
+            </li>
+            <li>
+              <a href="/receive.html" class="nav-link" data-page="receive">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+                <span>Receive &amp; QR</span>
+              </a>
+            </li>
+            <li>
+              <a href="/card.html" class="nav-link" data-page="card">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                <span>Virtual Card</span>
+              </a>
+            </li>
+            <li>
+              <a href="/nfc.html" class="nav-link" data-page="nfc">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                <span>NFC Contactless</span>
+                <span class="badge-tag" style="background: rgba(0, 210, 255, 0.15); color: var(--neon-cyan); border-color: rgba(0, 210, 255, 0.3);">TAP</span>
+              </a>
+            </li>
+            <li>
+              <a href="/subscriptions.html" class="nav-link" data-page="subscriptions">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="10" x2="16" y2="10"/></svg>
+                <span>Auto-Pay Subscriptions</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- DIGITAL ASSETS & YIELD -->
+        <div class="nav-section">
+          <div class="nav-section-title">Digital Assets &amp; Yield</div>
+          <ul class="nav-list">
+            <li>
+              <a href="/wallet.html" class="nav-link" data-page="wallet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                <span>Multi-Asset Wallet</span>
+              </a>
+            </li>
+            <li>
+              <a href="/earn.html" class="nav-link" data-page="earn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="18"/></svg>
+                <span>Staking &amp; Earn Vaults</span>
+                <span class="badge-tag" style="background: rgba(0, 255, 157, 0.2); color: var(--neon-emerald);">8.5% APY</span>
+              </a>
+            </li>
+            <li>
+              <a href="/swap.html" class="nav-link" data-page="swap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                <span>Instant Token Swap</span>
+              </a>
+            </li>
+            <li>
+              <a href="/convert.html" class="nav-link" data-page="convert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9.5a3.5 3.5 0 0 0-7 0c0 2 2 3 4 3s4 1 4 3a3.5 3.5 0 0 1-7 0"/></svg>
+                <span>Convert USDT → INR</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- LEDGER & HISTORY -->
+        <div class="nav-section">
+          <div class="nav-section-title">Ledger &amp; History</div>
+          <ul class="nav-list">
+            <li>
+              <a href="/transactions.html" class="nav-link" data-page="transactions">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>Transactions Ledger</span>
+              </a>
+            </li>
+            <li>
+              <a href="/activity.html" class="nav-link" data-page="activity">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Security Logs</span>
+              </a>
+            </li>
+            <li>
+              <a href="/notifications.html" class="nav-link" data-page="notifications">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ACCOUNT -->
+        <div class="nav-section">
+          <div class="nav-section-title">Account</div>
+          <ul class="nav-list">
+            <li>
+              <a href="/security.html" class="nav-link" data-page="security">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Security Center</span>
+              </a>
+            </li>
+            <li>
+              <a href="/profile.html" class="nav-link" data-page="profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Profile</span>
+              </a>
+            </li>
+            <li>
+              <a href="/settings.html" class="nav-link" data-page="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </a>
+            </li>
+            <li>
+              <a href="/admin.html" class="nav-link active" data-page="admin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Admin Console</span>
+                <span class="badge-tag" style="background: rgba(168, 85, 247, 0.16); color: var(--neon-purple);">ADMIN</span>
+              </a>
+            </li>
+          </ul>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
@@ -60,18 +188,36 @@
         </div>
 
         <div class="topbar-right">
-          <a href="/notifications.html" class="topbar-action-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notif-badge-dot"></span></a>
-          <a href="/profile.html" class="user-profile-chip"><div class="avatar-sphere" style="background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink)); color: #fff;">A</div><div class="user-info-text"><span class="user-name-label dynamic-user-name">Admin</span><span class="user-role-label">System Admin</span></div></a>
+          <button class="topbar-action-btn sound-toggle-btn" onclick="VAYORA.toggleSound()" title="Toggle Sound FX"></button>
+          <button type="button" onclick="VAYORA.openPaymentPasswordSetupModal({ force: true })" class="btn btn-secondary btn-sm" style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem;" title="Configure Payment Password Numbers">
+            <span>🔒</span>
+            <span class="btn-text-desktop">PIN</span>
+          </button>
+          <button onclick="VAYORA.openDepositModal()" class="btn btn-primary btn-sm" style="display: flex; align-items: center; gap: 6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span class="btn-text-desktop">Deposit</span>
+          </button>
+          <a href="/notifications.html" class="topbar-action-btn" title="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-badge-dot"></span>
+          </a>
+          <a href="/profile.html" class="user-profile-chip">
+            <div class="avatar-sphere">U</div>
+            <div class="user-info-text">
+              <span class="user-name-label dynamic-user-name">User</span>
+              <span class="user-role-label dynamic-user-email">Account</span>
+            </div>
+          </a>
         </div>
       </header>
 
       <div class="app-content animate-entrance">
         
         <!-- Non-admin warning notice -->
-        <div id="admin-access-warning" class="demo-banner" style="display: none; background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3);">
-          <div class="demo-banner-text">
-            <span class="demo-badge-tag" style="background: var(--neon-amber);">Notice</span>
-            <span style="color: var(--text-primary);">You are viewing this portal as a normal user. Click <strong>"Admin"</strong> on the topbar switcher above to test administrative controls.</span>
+        <div id="admin-access-warning" class="vayora-card" style="display: none; margin-bottom: 20px; padding: 14px 18px; background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.35);">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="status-pill" style="background: rgba(251, 191, 36, 0.2); color: var(--neon-amber); font-weight: 700;">Admin Only</span>
+            <span style="color: var(--text-primary); font-size: 0.85rem;">You are currently signed in with a standard user account. Administrative controls require an admin-role account.</span>
           </div>
         </div>
 
@@ -213,7 +359,8 @@
   </div>
 
   <div id="toast-container"></div>
-  <script src="/js/api.js"></script>
+  <script src="/config.js?v=12"></script>
+  <script src="/js/api.js?v=12"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>
