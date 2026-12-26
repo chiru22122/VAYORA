@@ -180,15 +180,6 @@
         </div>
 
         <div class="topbar-right">
-          <button class="topbar-action-btn sound-toggle-btn" onclick="VAYORA.toggleSound()" title="Toggle Sound FX"></button>
-          <button type="button" onclick="VAYORA.openPaymentPasswordSetupModal({ force: true })" class="btn btn-secondary btn-sm" style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem;" title="Configure Payment Password Numbers">
-            <span>🔒</span>
-            <span class="btn-text-desktop">PIN</span>
-          </button>
-          <button onclick="VAYORA.openDepositModal()" class="btn btn-primary btn-sm" style="display: flex; align-items: center; gap: 6px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span class="btn-text-desktop">Deposit</span>
-          </button>
           <a href="/notifications.html" class="topbar-action-btn" title="Notifications">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="notif-badge-dot"></span>
@@ -205,8 +196,61 @@
 
       <div class="app-content animate-entrance">
         
-        <div style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+        <div style="max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px;">
           
+          <!-- Controls Moved from Topbar into Settings -->
+          <div class="vayora-card">
+            <div class="card-header" style="margin-bottom: 14px;">
+              <div>
+                <h3 class="card-title">Controls &amp; Quick Tools</h3>
+                <div class="card-subtitle">Manage audio feedback, theme appearance, payment PIN, and deposits</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); flex-wrap: wrap;">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Sound Effects &amp; Audio FX</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Tactile chimes for payments, clicks, and alerts</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <button type="button" class="topbar-action-btn sound-toggle-btn" onclick="VAYORA.toggleSound()" title="Toggle Sound FX"></button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="VAYORA.toggleSound()">Toggle Audio</button>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); flex-wrap: wrap;">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Appearance Mode (Light / Dark)</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Instantly switch between Clean Light and Obsidian Dark themes</div>
+                </div>
+                <button type="button" class="theme-toggle-btn" onclick="VAYORA.toggleTheme()"></button>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); flex-wrap: wrap;">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Payment Authorization PIN</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Set or update your permanent payment password numbers</div>
+                </div>
+                <button type="button" onclick="VAYORA.openPaymentPasswordSetupModal({ force: true })" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔒</span>
+                  <span>Configure PIN</span>
+                </button>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); flex-wrap: wrap;">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">Add Real Funds / Deposit</div>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Top up USDT or INR wallet balance via Stripe Checkout</div>
+                </div>
+                <button type="button" onclick="VAYORA.openDepositModal()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>+ Deposit</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="vayora-card">
             <h3 class="card-title" style="margin-bottom: 16px;">Preferences</h3>
             
@@ -280,6 +324,12 @@
           VAYORA.showToast('Preferences Saved', `Display set to ${nextCur} (${nextTheme} mode).`, 'success');
         });
       }
+
+      window.addEventListener('vayora:theme_changed', (e) => {
+        if (themeSelect && e.detail && e.detail.theme) {
+          themeSelect.value = e.detail.theme;
+        }
+      });
     });
   </script>
 </body>

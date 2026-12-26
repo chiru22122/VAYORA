@@ -622,38 +622,35 @@ const VAYORA = (function () {
   }
 
   function renderThemeToggleBtn() {
-    if (document.getElementById('theme-toggle-btn')) {
-      updateThemeToggleButtons(document.documentElement.getAttribute('data-theme') || getPreferredTheme());
-      return;
-    }
-
     const currentTheme = document.documentElement.getAttribute('data-theme') || getPreferredTheme();
     const isDark = currentTheme === 'dark';
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'theme-toggle-btn';
-    btn.className = 'theme-toggle-btn';
-    btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
-    btn.innerHTML = isDark
-      ? '<span style="font-size: 0.95rem;">☀️</span><span>Light</span>'
-      : '<span style="font-size: 0.95rem;">🌙</span><span>Dark</span>';
+    // Remove theme toggle from app topbar (now located in Settings)
+    const topbarThemeBtn = document.querySelector('.topbar-right #theme-toggle-btn');
+    if (topbarThemeBtn) topbarThemeBtn.remove();
 
-    btn.addEventListener('click', toggleTheme);
+    const existingBtn = document.getElementById('theme-toggle-btn');
+    if (existingBtn) {
+      updateThemeToggleButtons(currentTheme);
+      return;
+    }
 
-    const topbarRight = document.querySelector('.topbar-right');
+    // Attach only on public landing navbar if present
     const landingNavRight = document.querySelector('.landing-nav > div:last-child');
-
-    if (topbarRight) {
-      const profileChip = topbarRight.querySelector('.user-profile-chip');
-      if (profileChip) {
-        topbarRight.insertBefore(btn, profileChip);
-      } else {
-        topbarRight.appendChild(btn);
-      }
-    } else if (landingNavRight) {
+    if (landingNavRight) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'theme-toggle-btn';
+      btn.className = 'theme-toggle-btn';
+      btn.title = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+      btn.innerHTML = isDark
+        ? '<span style="font-size: 0.95rem;">☀️</span><span>Light</span>'
+        : '<span style="font-size: 0.95rem;">🌙</span><span>Dark</span>';
+      btn.addEventListener('click', toggleTheme);
       landingNavRight.insertBefore(btn, landingNavRight.firstChild);
     }
+
+    updateThemeToggleButtons(currentTheme);
   }
 
   function toggleTheme() {
