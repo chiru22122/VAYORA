@@ -593,32 +593,10 @@ const VAYORA = (function () {
   }
 
   function updatePresenceUI(count, users) {
-    const countBadge = document.getElementById('global-presence-count');
-    if (countBadge) {
-      countBadge.textContent = `${count} Online`;
-    }
-
     // Dispatch global event for admin or other monitors
     window.dispatchEvent(new CustomEvent('vayora:presence_update', {
       detail: { count, users }
     }));
-  }
-
-  function renderPresencePill() {
-    const topbarRight = document.querySelector('.topbar-right');
-    if (!topbarRight || document.getElementById('global-presence-pill')) return;
-
-    const pill = document.createElement('div');
-    pill.id = 'global-presence-pill';
-    pill.className = 'realtime-presence-pill';
-    pill.title = 'Click to view active users online now';
-    pill.innerHTML = `
-      <span class="status-pulse-dot" style="width: 8px; height: 8px; background: var(--neon-emerald); border-radius: 50%; box-shadow: var(--glow-emerald);"></span>
-      <span id="global-presence-count" style="font-size: 0.75rem; font-weight: 700; color: var(--text-primary);">1 Online</span>
-    `;
-
-    pill.addEventListener('click', openOnlineUsersModal);
-    topbarRight.insertBefore(pill, topbarRight.firstChild);
   }
 
   // --- THEME MANAGEMENT ENGINE (CLEAN LIGHT / DARK) ---
@@ -688,63 +666,6 @@ const VAYORA = (function () {
     showToast('Theme Updated', `Switched to ${nextTheme === 'dark' ? 'Dark' : 'Light'} theme`, 'info', 1800);
 
     window.dispatchEvent(new CustomEvent('vayora:theme_changed', { detail: { theme: nextTheme } }));
-  }
-
-  function openOnlineUsersModal() {
-    let modal = document.getElementById('presence-users-modal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'presence-users-modal';
-      modal.className = 'modal-backdrop';
-      modal.innerHTML = `
-        <div class="modal-window" style="max-width: 500px;">
-          <div class="modal-header">
-            <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
-              <span class="status-pulse-dot" style="width: 8px; height: 8px; background: var(--neon-emerald); border-radius: 50%;"></span>
-              <span>Real-Time Online Users</span>
-            </div>
-            <button class="modal-close-btn" onclick="document.getElementById('presence-users-modal').classList.remove('open')">✕</button>
-          </div>
-          <div class="modal-body">
-            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-              Active sessions currently connected to VAYORA Network:
-            </p>
-            <div id="presence-users-list-body" style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
-            </div>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-
-    const listBody = document.getElementById('presence-users-list-body');
-    if (listBody) {
-      if (!_onlineUsersCache || _onlineUsersCache.length === 0) {
-        listBody.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 16px;">Detecting online users...</div>';
-      } else {
-        listBody.innerHTML = _onlineUsersCache.map(u => `
-          <div style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 34px; height: 34px; border-radius: 50%; background: ${u.avatar_color || '#00f59b'}; color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
-                ${u.name.charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <div style="font-weight: 700; color: var(--text-primary); font-size: 0.85rem;">${u.name}</div>
-                <div style="font-size: 0.75rem; color: var(--text-muted);">${u.email}</div>
-              </div>
-            </div>
-            <div style="text-align: right;">
-              <span class="status-pill ${u.status === 'ONLINE' ? 'status-completed' : 'status-pending'}" style="font-size: 0.68rem; padding: 2px 8px;">
-                ${u.status}
-              </span>
-              <div style="font-size: 0.7rem; color: var(--neon-cyan); margin-top: 3px;">${u.current_page}</div>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    modal.classList.add('open');
   }
 
   // --- REAL PAYMENT / DEPOSIT CHECKOUT MODAL ENGINE ---
@@ -1242,8 +1163,9 @@ const VAYORA = (function () {
         el.textContent = user.name.charAt(0).toUpperCase();
       });
 
-      // Mount Real-Time Presence Indicator and Connect WebSocket
-      renderPresencePill();
+      // Connect Real-Time Presence WebSocket (without topbar Online pill)
+      const existingPill = document.getElementById('global-presence-pill');
+      if (existingPill) existingPill.remove();
       initRealtimePresence();
     }
 

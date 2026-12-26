@@ -1261,25 +1261,6 @@ a {
   border-color: var(--border-medium);
 }
 
-/* Real-Time Presence Indicator Pill */
-.realtime-presence-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  padding: 5px 12px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  margin-right: 4px;
-}
-
-.realtime-presence-pill:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-medium);
-}
-
 .status-pulse-dot {
   width: 8px;
   height: 8px;
