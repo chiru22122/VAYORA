@@ -9,7 +9,9 @@ from backend.schemas import (
 )
 from backend.dependencies import get_current_user
 from backend.services.conversion_service import execute_usdt_to_inr_conversion
-from backend.services.price_service import get_live_usdt_inr_rate, process_conversion_conversation
+from backend.services.price_service import (
+    get_live_usdt_inr_rate, get_live_usd_inr_rate, process_conversion_conversation
+)
 from backend.services.wallet_service import get_or_create_wallet
 
 router = APIRouter(prefix="/api/convert", tags=["Conversion"])
@@ -23,8 +25,13 @@ def get_client_ip(request: Request) -> str:
 @router.get("/rate", response_model=LiveRateResponse)
 @router.get("/live-rate", response_model=LiveRateResponse)
 def get_live_rate(refresh: bool = False):
-    """Returns the real-time live USDT to INR exchange rate with 24h change & oracle source."""
+    """Returns the real-time live USDT to INR and USD to INR exchange rates."""
     return get_live_usdt_inr_rate(force_refresh=refresh)
+
+@router.get("/usd-inr", response_model=LiveRateResponse)
+def get_usd_inr_rate(refresh: bool = False):
+    """Returns the real-time live USD to Indian Rupee (INR) forex conversion rate and inverse INR->USD rate."""
+    return get_live_usd_inr_rate(force_refresh=refresh)
 
 @router.post("/usdt-to-inr", response_model=ConversionResponse)
 def convert_usdt_to_inr(

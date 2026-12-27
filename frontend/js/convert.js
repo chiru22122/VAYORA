@@ -5,11 +5,28 @@
  */
 
 // Global state variables
-let currentLiveRate = 94.76;
+let currentLiveRate = 92.85;
+let currentUsdInrRate = 92.85;
 let currentUsdtAvail = 0;
 let currentInrBalance = 0;
 let ratePollTimer = null;
 let lastRateVal = null;
+
+window.setFxUsdAmount = function(usd) {
+  const usdInp = document.getElementById('fx-usd-input');
+  const inrInp = document.getElementById('fx-inr-input');
+  if (!usdInp || !inrInp) return;
+  usdInp.value = usd;
+  inrInp.value = (usd * currentUsdInrRate).toFixed(2);
+};
+
+window.setFxInrAmount = function(inr) {
+  const usdInp = document.getElementById('fx-usd-input');
+  const inrInp = document.getElementById('fx-inr-input');
+  if (!usdInp || !inrInp) return;
+  inrInp.value = inr;
+  usdInp.value = currentUsdInrRate > 0 ? (inr / currentUsdInrRate).toFixed(4) : '0';
+};
 
 // Expose switchConvertView and helpers to global scope
 window.switchConvertView = function(view) {
@@ -105,6 +122,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       usdtInput.addEventListener('input', recalcLiveConversion);
     }
 
+    const fxUsdInput = document.getElementById('fx-usd-input');
+    const fxInrInput = document.getElementById('fx-inr-input');
+    if (fxUsdInput && fxInrInput) {
+      fxUsdInput.addEventListener('input', () => {
+        const usd = parseFloat(fxUsdInput.value);
+        fxInrInput.value = (!isNaN(usd) && usd >= 0) ? (usd * currentUsdInrRate).toFixed(2) : '';
+      });
+      fxInrInput.addEventListener('input', () => {
+        const inr = parseFloat(fxInrInput.value);
+        fxUsdInput.value = (!isNaN(inr) && inr >= 0 && currentUsdInrRate > 0) ? (inr / currentUsdInrRate).toFixed(4) : '';
+      });
+    }
+
     if (maxUsdtBtn) {
       maxUsdtBtn.addEventListener('click', () => {
         if (usdtInput) {
@@ -144,10 +174,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function fetchLiveRate(forceRefresh = false) {
     try {
       const url = `/convert/rate${forceRefresh ? '?refresh=true' : ''}`;
-      const data = await VAYORA.request(url);
+      const usdUrl = `/convert/usd-inr${forceRefresh ? '?refresh=true' : ''}`;
+      const [data, usdData] = await Promise.all([
+        VAYORA.request(url),
+        VAYORA.request(usdUrl).catch(() => null)
+      ]);
       if (!data || !data.rate) return;
 
       const newRate = parseFloat(data.rate);
+      const usdFxRate = parseFloat((usdData && usdData.rate) || data.usd_inr_rate || newRate);
+      const inrToUsd = parseFloat((usdData && usdData.inverse_rate) || data.inr_to_usd_rate || (1 / usdFxRate));
+      currentUsdInrRate = usdFxRate;
+
       const heroVal = document.getElementById('live-rate-hero');
       const deltaPill = document.getElementById('live-rate-delta');
       const oracleTag = document.getElementById('oracle-source-tag');
@@ -156,6 +194,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       const lastRefresh = document.getElementById('meta-last-refresh');
       const badgePill = document.getElementById('badge-live-rate-pill');
       const chatPill = document.getElementById('chat-live-rate-pill');
+
+      const usdInrPill = document.getElementById('live-usd-inr-pill');
+      const inrUsdPill = document.getElementById('live-inr-usd-pill');
+      const fxBadge = document.getElementById('fx-usd-live-badge');
+      const fxSource = document.getElementById('fx-usd-source-label');
+      const fxUsdInput = document.getElementById('fx-usd-input');
+      const fxInrInput = document.getElementById('fx-inr-input');
+
+      if (usdInrPill) usdInrPill.textContent = `1 USD = ₹${usdFxRate.toFixed(2)} INR`;
+      if (inrUsdPill) inrUsdPill.textContent = `1 INR = $${inrToUsd.toFixed(4)} USD`;
+      if (fxBadge) fxBadge.textContent = `1 USD = ₹${usdFxRate.toFixed(2)} INR`;
+      if (fxSource && usdData && usdData.source) {
+        fxSource.textContent = `Live Source: ${usdData.source} • Auto-updates every 8s`;
+      }
+      if (fxUsdInput && fxInrInput && document.activeElement !== fxInrInput) {
+        const curUsd = parseFloat(fxUsdInput.value);
+        if (!isNaN(curUsd) && curUsd >= 0) {
+          fxInrInput.value = (curUsd * currentUsdInrRate).toFixed(2);
+        }
+      }
 
       // Detect flash direction
       if (lastRateVal !== null && heroVal) {

@@ -1562,8 +1562,10 @@ const VAYORA = (function () {
     });
   }
 
-  let _cachedLiveRate = 94.76;
+  let _cachedLiveRate = 92.85;
   let _lastLiveRateFetch = 0;
+  let _cachedUsdInrData = { rate: 92.85, inverse_rate: 0.01077, source: 'Live Forex Feed' };
+  let _lastUsdInrFetch = 0;
 
   async function getLiveRate() {
     const now = Date.now();
@@ -1575,9 +1577,33 @@ const VAYORA = (function () {
       if (data && data.rate) {
         _cachedLiveRate = parseFloat(data.rate);
         _lastLiveRateFetch = now;
+        if (data.usd_inr_rate) {
+          _cachedUsdInrData = {
+            rate: parseFloat(data.usd_inr_rate),
+            inverse_rate: data.inr_to_usd_rate || (1 / parseFloat(data.usd_inr_rate)),
+            source: data.source || 'Live Forex Feed',
+            change_24h: data.change_24h || 0
+          };
+          _lastUsdInrFetch = now;
+        }
       }
     } catch (e) { }
     return _cachedLiveRate;
+  }
+
+  async function getLiveUsdInrRate(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && (now - _lastUsdInrFetch < 8000)) {
+      return _cachedUsdInrData;
+    }
+    try {
+      const data = await request(`/convert/usd-inr${forceRefresh ? '?refresh=true' : ''}`);
+      if (data && data.rate) {
+        _cachedUsdInrData = data;
+        _lastUsdInrFetch = now;
+      }
+    } catch (e) { }
+    return _cachedUsdInrData;
   }
 
   return {
@@ -1593,6 +1619,7 @@ const VAYORA = (function () {
     logout,
     request,
     getLiveRate,
+    getLiveUsdInrRate,
     showToast,
     animateValue,
     formatCurrencyINR,

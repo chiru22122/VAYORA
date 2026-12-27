@@ -8,7 +8,7 @@ import backend.config
 logger = logging.getLogger("vayora.price")
 
 # Benchmark fallback rate
-DEFAULT_BENCHMARK_RATE = float(os.getenv("DEMO_EXCHANGE_RATE_USDT_INR", "86.50"))
+DEFAULT_BENCHMARK_RATE = float(os.getenv("DEMO_EXCHANGE_RATE_USDT_INR", "92.85"))
 
 # In-memory price cache to prevent rate-limiting public APIs
 _rate_cache: Dict[str, Any] = {
@@ -21,14 +21,25 @@ _rate_cache: Dict[str, Any] = {
     "last_updated_iso": datetime.datetime.utcnow().isoformat()
 }
 
-CACHE_TTL_SECONDS = 60  # Freshness window for real-time polling (1 minute high-speed cache)
+_usd_inr_cache: Dict[str, Any] = {
+    "rate": DEFAULT_BENCHMARK_RATE,
+    "inverse_rate": round(1.0 / DEFAULT_BENCHMARK_RATE, 6),
+    "change_24h": 0.05,
+    "high_24h": round(DEFAULT_BENCHMARK_RATE * 1.004, 2),
+    "low_24h": round(DEFAULT_BENCHMARK_RATE * 0.996, 2),
+    "source": "Initial Forex Cache",
+    "last_fetched_ts": 0.0,
+    "last_updated_iso": datetime.datetime.utcnow().isoformat()
+}
+
+CACHE_TTL_SECONDS = 10  # Freshness window for real-time polling (10s live cache)
 
 def _fetch_from_coingecko() -> Optional[Dict[str, Any]]:
     """Fetches live USDT/INR rate from CoinGecko API."""
     try:
         url = "https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr&include_24hr_change=true&include_last_updated_at=true"
         headers = {"User-Agent": "VayoraFintech/1.0 (Windows NT 10.0; Win64; x64)"}
-        resp = requests.get(url, headers=headers, timeout=1.5)
+        resp = requests.get(url, headers=headers, timeout=2.0)
         if resp.status_code == 200:
             data = resp.json().get("tether", {})
             rate = float(data.get("inr", 0))
@@ -49,7 +60,7 @@ def _fetch_from_coinbase() -> Optional[Dict[str, Any]]:
     """Fallback: Fetches live USDT/INR rate from Coinbase Public API."""
     try:
         url = "https://api.coinbase.com/v2/exchange-rates?currency=USDT"
-        resp = requests.get(url, timeout=1.5)
+        resp = requests.get(url, timeout=2.0)
         if resp.status_code == 200:
             data = resp.json().get("data", {})
             rates = data.get("rates", {})
@@ -67,10 +78,10 @@ def _fetch_from_coinbase() -> Optional[Dict[str, Any]]:
     return None
 
 def _fetch_from_open_er() -> Optional[Dict[str, Any]]:
-    """Fallback: Fetches live USD/INR benchmark from Open Exchange Rates."""
+    """Fetches real-time USD/INR forex rate from Open Exchange Rates."""
     try:
         url = "https://open.er-api.com/v6/latest/USD"
-        resp = requests.get(url, timeout=1.5)
+        resp = requests.get(url, timeout=2.0)
         if resp.status_code == 200:
             rates = resp.json().get("rates", {})
             inr = float(rates.get("INR", 0))
@@ -80,21 +91,127 @@ def _fetch_from_open_er() -> Optional[Dict[str, Any]]:
                     "change_24h": 0.05,
                     "high_24h": round(inr * 1.004, 2),
                     "low_24h": round(inr * 0.996, 2),
-                    "source": "Global Forex Benchmark (USD/INR)"
+                    "source": "Open Exchange Rates (Live USD/INR)"
                 }
     except Exception as e:
         logger.debug(f"Open ER API price fetch failed: {e}")
     return None
 
-def get_live_usdt_inr_rate(force_refresh: bool = False) -> Dict[str, Any]:
+def _fetch_from_frankfurter() -> Optional[Dict[str, Any]]:
+    """Fetches real-time USD/INR reference rate from European Central Bank (Frankfurter)."""
+    try:
+        url = "https://api.frankfurter.app/latest?from=USD&to=INR"
+        resp = requests.get(url, timeout=2.0)
+        if resp.status_code == 200:
+            rates = resp.json().get("rates", {})
+            inr = float(rates.get("INR", 0))
+            if inr > 0:
+                return {
+                    "rate": round(inr, 2),
+                    "change_24h": 0.04,
+                    "high_24h": round(inr * 1.004, 2),
+                    "low_24h": round(inr * 0.996, 2),
+                    "source": "ECB / Frankfurter Real-Time Forex"
+                }
+    except Exception as e:
+        logger.debug(f"Frankfurter FX fetch failed: {e}")
+    return None
+
+def _fetch_from_currency_api() -> Optional[Dict[str, Any]]:
+    """Fetches USD/INR rate from global CDN Currency API."""
+    try:
+        url = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json"
+        resp = requests.get(url, timeout=2.0)
+        if resp.status_code == 200:
+            usd_map = resp.json().get("usd", {})
+            inr = float(usd_map.get("inr", 0))
+            if inr > 0:
+                return {
+                    "rate": round(inr, 2),
+                    "change_24h": 0.03,
+                    "high_24h": round(inr * 1.004, 2),
+                    "low_24h": round(inr * 0.996, 2),
+                    "source": "Global Currency CDN Feed (USD/INR)"
+                }
+    except Exception as e:
+        logger.debug(f"Currency CDN fetch failed: {e}")
+    return None
+
+def get_live_usd_inr_rate(force_refresh: bool = False) -> Dict[str, Any]:
     """
-    Returns live USDT to INR exchange rate with 24h delta, high/low,
-    timestamp, and provider attribution. Employs 10s caching for high-speed responsiveness.
+    Returns real-time USD to Indian Rupee (INR) forex conversion rate and inverse INR->USD rate
+    using a multi-provider FX chain (Open ER, ECB Frankfurter, Currency CDN, CoinGecko fallback).
     """
     now = time.time()
+    if not force_refresh and (now - _usd_inr_cache["last_fetched_ts"] < CACHE_TTL_SECONDS):
+        return {
+            "rate": _usd_inr_cache["rate"],
+            "inverse_rate": _usd_inr_cache["inverse_rate"],
+            "usd_inr_rate": _usd_inr_cache["rate"],
+            "inr_to_usd_rate": _usd_inr_cache["inverse_rate"],
+            "currency_pair": "USD/INR",
+            "base_currency": "USD",
+            "quote_currency": "INR",
+            "change_24h": _usd_inr_cache["change_24h"],
+            "high_24h": _usd_inr_cache["high_24h"],
+            "low_24h": _usd_inr_cache["low_24h"],
+            "source": _usd_inr_cache["source"],
+            "cached": True,
+            "last_updated": _usd_inr_cache["last_updated_iso"],
+            "benchmark_demo_rate": DEFAULT_BENCHMARK_RATE,
+            "server_time": datetime.datetime.utcnow().isoformat()
+        }
+
+    feed = _fetch_from_open_er() or _fetch_from_frankfurter() or _fetch_from_currency_api() or _fetch_from_coingecko()
+
+    if feed:
+        rate_val = round(float(feed["rate"]), 2)
+        _usd_inr_cache["rate"] = rate_val
+        _usd_inr_cache["inverse_rate"] = round(1.0 / rate_val, 6)
+        _usd_inr_cache["change_24h"] = feed["change_24h"]
+        _usd_inr_cache["high_24h"] = feed["high_24h"]
+        _usd_inr_cache["low_24h"] = feed["low_24h"]
+        _usd_inr_cache["source"] = feed["source"]
+    else:
+        _usd_inr_cache["rate"] = DEFAULT_BENCHMARK_RATE
+        _usd_inr_cache["inverse_rate"] = round(1.0 / DEFAULT_BENCHMARK_RATE, 6)
+        _usd_inr_cache["source"] = "VAYORA Forex Fallback Benchmark"
+
+    _usd_inr_cache["last_fetched_ts"] = now
+    _usd_inr_cache["last_updated_iso"] = datetime.datetime.utcnow().isoformat()
+
+    return {
+        "rate": _usd_inr_cache["rate"],
+        "inverse_rate": _usd_inr_cache["inverse_rate"],
+        "usd_inr_rate": _usd_inr_cache["rate"],
+        "inr_to_usd_rate": _usd_inr_cache["inverse_rate"],
+        "currency_pair": "USD/INR",
+        "base_currency": "USD",
+        "quote_currency": "INR",
+        "change_24h": _usd_inr_cache["change_24h"],
+        "high_24h": _usd_inr_cache["high_24h"],
+        "low_24h": _usd_inr_cache["low_24h"],
+        "source": _usd_inr_cache["source"],
+        "cached": False,
+        "last_updated": _usd_inr_cache["last_updated_iso"],
+        "benchmark_demo_rate": DEFAULT_BENCHMARK_RATE,
+        "server_time": datetime.datetime.utcnow().isoformat()
+    }
+
+def get_live_usdt_inr_rate(force_refresh: bool = False) -> Dict[str, Any]:
+    """
+    Returns live USDT to INR exchange rate alongside real-time USD/INR forex rate,
+    24h delta, high/low, timestamp, and provider attribution.
+    """
+    now = time.time()
+    usd_fx = get_live_usd_inr_rate(force_refresh=force_refresh)
+
     if not force_refresh and (now - _rate_cache["last_fetched_ts"] < CACHE_TTL_SECONDS):
         return {
             "rate": _rate_cache["rate"],
+            "inverse_rate": round(1.0 / _rate_cache["rate"], 6),
+            "usd_inr_rate": usd_fx["rate"],
+            "inr_to_usd_rate": usd_fx["inverse_rate"],
             "currency_pair": "USDT/INR",
             "base_currency": "USDT",
             "quote_currency": "INR",
@@ -109,7 +226,7 @@ def get_live_usdt_inr_rate(force_refresh: bool = False) -> Dict[str, Any]:
         }
 
     # Fetch fresh live quote via multi-provider chain
-    feed = _fetch_from_coingecko() or _fetch_from_coinbase() or _fetch_from_open_er()
+    feed = _fetch_from_coingecko() or _fetch_from_coinbase() or _fetch_from_open_er() or _fetch_from_frankfurter()
 
     if feed:
         _rate_cache["rate"] = feed["rate"]
@@ -120,14 +237,16 @@ def get_live_usdt_inr_rate(force_refresh: bool = False) -> Dict[str, Any]:
         _rate_cache["last_fetched_ts"] = now
         _rate_cache["last_updated_iso"] = datetime.datetime.utcnow().isoformat()
     else:
-        # Fallback to configured demo rate if all networks fail
-        _rate_cache["rate"] = DEFAULT_BENCHMARK_RATE
-        _rate_cache["source"] = "VAYORA Local Liquidity Pool (Benchmark)"
+        _rate_cache["rate"] = usd_fx["rate"] or DEFAULT_BENCHMARK_RATE
+        _rate_cache["source"] = usd_fx["source"]
         _rate_cache["last_fetched_ts"] = now
         _rate_cache["last_updated_iso"] = datetime.datetime.utcnow().isoformat()
 
     return {
         "rate": _rate_cache["rate"],
+        "inverse_rate": round(1.0 / _rate_cache["rate"], 6),
+        "usd_inr_rate": usd_fx["rate"],
+        "inr_to_usd_rate": usd_fx["inverse_rate"],
         "currency_pair": "USDT/INR",
         "base_currency": "USDT",
         "quote_currency": "INR",

@@ -1,5 +1,5 @@
 // VAYORA Service Worker for Progressive Web App (PWA)
-const CACHE_NAME = 'vayora-shell-v19';
+const CACHE_NAME = 'vayora-shell-v20';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentChart = null;
   let cachedWalletData = null;
   let activeCurrency = 'INR'; // 'INR' | 'USD' | 'EUR'
+  let liveUsdInrRate = 92.85;
   let yieldAccrued = 1.250420;
 
   try {
@@ -109,8 +110,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const heroVolEl = document.getElementById('hero-volume-val');
 
     const inrVal = cachedWalletData.total_inr_value || 0;
-    const usdVal = cachedWalletData.total_usd_value || (inrVal / 84);
-    const eurVal = inrVal / 91.2;
+    const usdVal = cachedWalletData.total_usd_value || (inrVal / liveUsdInrRate);
+    const eurVal = inrVal / (liveUsdInrRate * 1.08);
 
     if (activeCurrency === 'INR') {
       if (totalInrEl) VAYORA.animateValue(totalInrEl, 0, inrVal, 800, (v) => VAYORA.formatCurrencyINR(v));
@@ -120,13 +121,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (activeCurrency === 'USD') {
       if (totalInrEl) VAYORA.animateValue(totalInrEl, 0, usdVal, 800, (v) => VAYORA.formatCurrencyUSD(v));
       if (totalUsdEl) totalUsdEl.textContent = `≈ ${VAYORA.formatCurrencyINR(inrVal)}`;
-      if (heroGainEl) heroGainEl.textContent = `+${VAYORA.formatCurrencyUSD(40.60)}`;
-      if (heroVolEl) heroVolEl.textContent = VAYORA.formatCurrencyUSD(1726.19);
+      if (heroGainEl) heroGainEl.textContent = `+${VAYORA.formatCurrencyUSD(3410.50 / liveUsdInrRate)}`;
+      if (heroVolEl) heroVolEl.textContent = VAYORA.formatCurrencyUSD(145000 / liveUsdInrRate);
     } else if (activeCurrency === 'EUR') {
       if (totalInrEl) VAYORA.animateValue(totalInrEl, 0, eurVal, 800, (v) => `€${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
       if (totalUsdEl) totalUsdEl.textContent = `≈ ${VAYORA.formatCurrencyINR(inrVal)}`;
-      if (heroGainEl) heroGainEl.textContent = `+€37.40`;
-      if (heroVolEl) heroVolEl.textContent = `€${(145000 / 91.2).toFixed(2)}`;
+      if (heroGainEl) heroGainEl.textContent = `+€${(3410.50 / (liveUsdInrRate * 1.08)).toFixed(2)}`;
+      if (heroVolEl) heroVolEl.textContent = `€${(145000 / (liveUsdInrRate * 1.08)).toFixed(2)}`;
     }
   }
 
@@ -381,38 +382,72 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Live Market Ticker Ribbon Simulation with Color Flashes
-  function initMarketTicker() {
+  // Real-Time USD/INR & USDT/INR Market Ticker backed by live backend oracle
+  async function initMarketTicker() {
+    const usdEl = document.getElementById('ticker-usd-inr');
+    const usdDeltaEl = document.getElementById('ticker-usd-delta');
     const usdtEl = document.getElementById('ticker-usdt-inr');
+    const usdtDeltaEl = document.getElementById('ticker-usdt-delta');
     const btcEl = document.getElementById('ticker-btc-usd');
     const ethEl = document.getElementById('ticker-eth-usd');
     const solEl = document.getElementById('ticker-sol-usd');
     const tpsEl = document.getElementById('ticker-tps');
 
-    let baseUsdt = 90.35;
+    let prevUsd = null;
+    let prevUsdt = null;
+
+    async function refreshLiveFxRibbon() {
+      try {
+        const [rateData, usdData] = await Promise.all([
+          VAYORA.request('/convert/rate'),
+          VAYORA.request('/convert/usd-inr').catch(() => null)
+        ]);
+        const usdVal = parseFloat((usdData && usdData.rate) || (rateData && rateData.usd_inr_rate) || liveUsdInrRate);
+        const usdtVal = parseFloat((rateData && rateData.rate) || usdVal);
+        liveUsdInrRate = usdVal;
+
+        if (usdEl && usdVal > 0) {
+          usdEl.textContent = `₹${usdVal.toFixed(2)}`;
+          if (prevUsd !== null && usdVal !== prevUsd) flashTickerElement(usdEl, usdVal >= prevUsd);
+          prevUsd = usdVal;
+        }
+        if (usdDeltaEl && usdData) {
+          const d = Number(usdData.change_24h || 0);
+          usdDeltaEl.textContent = `${d >= 0 ? '▲ +' : '▼ '}${d.toFixed(2)}%`;
+        }
+        if (usdtEl && usdtVal > 0) {
+          usdtEl.textContent = `₹${usdtVal.toFixed(2)}`;
+          if (prevUsdt !== null && usdtVal !== prevUsdt) flashTickerElement(usdtEl, usdtVal >= prevUsdt);
+          prevUsdt = usdtVal;
+        }
+        if (usdtDeltaEl && rateData) {
+          const d = Number(rateData.change_24h || 0);
+          usdtDeltaEl.textContent = `${d >= 0 ? '▲ +' : '▼ '}${d.toFixed(2)}%`;
+        }
+      } catch (e) {
+        // Keep last valid live quote on transient offline warning
+      }
+    }
+
+    await refreshLiveFxRibbon();
+    setInterval(refreshLiveFxRibbon, 12000);
+
     let baseBtc = 91420;
     let baseEth = 3485;
     let baseSol = 218.60;
     let baseTps = 2840;
 
     setInterval(() => {
-      // Subtle realistic tick fluctuations
-      const deltaUsdt = (Math.random() - 0.48) * 0.12;
       const deltaBtc = (Math.random() - 0.48) * 35;
       const deltaEth = (Math.random() - 0.48) * 4.5;
       const deltaSol = (Math.random() - 0.48) * 0.4;
       const deltaTps = Math.floor((Math.random() - 0.48) * 45);
 
-      baseUsdt = Math.max(89.5, baseUsdt + deltaUsdt);
       baseBtc = Math.max(90000, baseBtc + deltaBtc);
       baseEth = Math.max(3400, baseEth + deltaEth);
       baseSol = Math.max(210, baseSol + deltaSol);
       baseTps = Math.max(2600, baseTps + deltaTps);
 
-      if (usdtEl) {
-        usdtEl.textContent = `₹${baseUsdt.toFixed(2)}`;
-        flashTickerElement(usdtEl, deltaUsdt >= 0);
-      }
       if (btcEl) {
         btcEl.textContent = `$${Math.round(baseBtc).toLocaleString()}`;
         flashTickerElement(btcEl, deltaBtc >= 0);

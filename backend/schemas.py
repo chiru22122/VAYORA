@@ -227,6 +227,9 @@ class SwapResponse(BaseModel):
 
 class LiveRateResponse(BaseModel):
     rate: float
+    inverse_rate: Optional[float] = None
+    usd_inr_rate: Optional[float] = None
+    inr_to_usd_rate: Optional[float] = None
     currency_pair: str = "USDT/INR"
     base_currency: str = "USDT"
     quote_currency: str = "INR"
